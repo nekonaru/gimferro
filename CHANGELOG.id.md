@@ -25,4 +25,9 @@ Rilis Rust pertama GimFerro: penulisan ulang GimDeks dengan Tauri 2 yang mempert
 - **Antarmuka lima bagian.** Beranda, Koleksi, Storage, Data dan Pengaturan, dengan command palette Ctrl+K, tema gelap sebagai bawaan dan satu aksen hijau lime.
 - **UI dua bahasa.** Bahasa Indonesia dan English, diingat antar sesi.
 - **Tray dan single instance.** Opsi minimize ke tray dengan aksi buka, backup dan keluar, serta peluncuran kedua memfokuskan jendela yang sudah ada.
+- **Mini player.** Jendela ringkas selalu di atas menampilkan sesi berjalan dengan durasi, pilihan acak dan peluncuran cepat.
+- **Gabung duplikat.** Satu grup duplikat digabung ke keeper pilihan, menyatukan tag, sesi, catatan dan waktu main.
+- **Saran HDD.** Game Belum Download diisi ke sisa ruang HDD, ukuran terbesar dulu, tanpa melewati batas drive.
+- **Target mingguan.** Beranda melacak waktu main minggu ini terhadap target yang diatur.
+- **Panduan pertama.** Sambutan singkat menampilkan langkah berikutnya dan tidak muncul lagi setelah ditutup.
 - **Mode portable.** Folder `data` di samping executable menyimpan database, backup dan pengaturan bersama.

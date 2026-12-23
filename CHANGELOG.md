@@ -25,4 +25,9 @@ First Rust release of GimFerro: a Tauri 2 rewrite of GimDeks that keeps the same
 - **Five-section interface.** Beranda, Koleksi, Storage, Data and Pengaturan, with a Ctrl+K command palette, dark theme by default and one lime accent.
 - **Bilingual UI.** Bahasa Indonesia and English, remembered between sessions.
 - **Tray and single instance.** Optional minimize to tray with open, backup and quit actions, and a second launch focuses the existing window.
+- **Mini player.** An always-on-top compact window shows running sessions with elapsed time, a random pick and a quick launch.
+- **Duplicate merge.** A duplicate group merges into a chosen keeper, combining tags, sessions, notes and play time.
+- **HDD packing suggestion.** Not-downloaded games are packed into free HDD space, biggest first, without breaking a drive limit.
+- **Weekly goal.** The home page tracks this week's play time against the configured target.
+- **First-run guide.** A short welcome shows the next steps and stays dismissed once closed.
 - **Portable mode.** A `data` folder next to the executable keeps the database, backups and settings together.

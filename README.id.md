@@ -69,11 +69,12 @@
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Dashboard** | Satu kartu per storage: jumlah game yang dihitung, GB terpakai, sisa ruang, progress bar dan badge melebihi batas. |
+| **Saran HDD** | Mengisi sisa ruang HDD dengan game Belum Download, ukuran terbesar dulu, tanpa melewati batas drive. |
 | **Daftar game** | Tabel dengan pencarian, filter (status, storage, ukuran), pengurutan dan pilihan massal. |
 | **Aksi massal** | Pindahkan antar storage, ubah status, atau hapus banyak game sekaligus. |
 | **Editor game** | Nama, versi, ukuran, status, storage, catatan, alasan, asal, rating, prioritas, target mingguan, favorit dan tanda selesai. |
 | **Tag** | Tag dipisah koma per game, dengan warna yang diatur dari tab Tag. |
-| **Deteksi duplikat** | Menemukan game yang hampir sama, mengabaikan huruf besar-kecil, tanda baca dan token versi. |
+| **Deteksi dan gabung duplikat** | Menemukan game yang hampir sama (mengabaikan huruf besar-kecil, tanda baca dan token versi) lalu menggabungkan satu grup ke keeper pilihan, menyatukan tag, sesi, catatan dan waktu main. |
 | **Pisah versi** | Satu aksi memindahkan versi di akhir nama seperti `v1.7` ke kolom Versi. |
 | **Dikecualikan dan dieliminasi** | Status khusus untuk game online, mobile atau gratis dan untuk game yang dihapus; keduanya tidak dihitung ke kapasitas. |
 | **Favorit dan rating** | Tandai favorit, beri rating 0 sampai 5, atur prioritas, lalu urutkan atau filter berdasarkan itu. |
@@ -85,6 +86,8 @@
 | **Peluncur lokal** | Menyimpan `.exe` game dan menjalankannya dari daftar atau editor. |
 | **Sesi main** | Peluncuran memulai sesi yang dilacak; sesi ditutup otomatis saat proses berhenti dan total per game diperbarui. |
 | **Sesi aktif** | Game yang sedang berjalan tampil di beranda dengan tombol stop. |
+| **Mini player** | Jendela ringkas selalu di atas dengan sesi berjalan, pilihan acak dan peluncuran cepat. |
+| **Target mingguan** | Beranda melacak menit bermain minggu ini terhadap target yang kamu atur. |
 | **Riwayat sesi** | Durasi tiap sesi dan total waktu main tampil di editor game. |
 | **Scan game terpasang** | Memindai folder untuk file `.exe` dan menyarankan kecocokan untuk game yang belum punya path launch. Hanya membaca file dan tidak pernah menjalankannya. |
 
@@ -108,6 +111,7 @@
 | **Command palette** | `Ctrl+K` mencari perintah dan game; `Ctrl+1` sampai `Ctrl+5` berpindah bagian. |
 | **Tema gelap dan terang** | Gelap sebagai bawaan, permukaan rata dan satu aksen hijau lime, bisa diganti di Pengaturan. |
 | **UI dua bahasa** | Bahasa Indonesia (bawaan) dan English, diingat antar sesi. |
+| **Panduan pertama** | Sambutan singkat berisi langkah berikutnya, bisa ditutup dan diingat. |
 | **System tray** | Opsi minimize ke tray, dengan menu tray untuk membuka aplikasi, backup database atau keluar. |
 
 ---

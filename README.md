@@ -69,11 +69,12 @@
 | Feature | Description |
 |---------|-------------|
 | **Dashboard** | One card per storage: counted games, GB used, remaining space, progress bar and an over-limit badge. |
+| **HDD packing suggestion** | Packs not-downloaded games into free HDD space, biggest first, without breaking a drive limit. |
 | **Game list** | Searchable, filterable (status, storage, size) and sortable table with bulk selection. |
 | **Bulk actions** | Move between storages, change status or delete many games at once. |
 | **Game editor** | Name, version, size, status, storage, notes, reason, origin, rating, priority, weekly target, favorite and completed flags. |
 | **Tags** | Comma-separated tags per game, with colors managed from the Tag tab. |
-| **Duplicate detection** | Finds near-identical games, ignoring case, punctuation and version tokens. |
+| **Duplicate detection and merge** | Finds near-identical games (case, punctuation and version tokens ignored) and merges a group into a chosen keeper, combining tags, sessions, notes and play time. |
 | **Version split** | One action moves a trailing version like `v1.7` from the name into the Versi column. |
 | **Excluded and eliminated** | Dedicated statuses for online, mobile or free games and for removed games; neither counts toward capacity. |
 | **Favorites and rating** | Mark favorites, rate 0 to 5, set priority, and sort or filter by them. |
@@ -85,6 +86,8 @@
 | **Local launcher** | Stores a game's `.exe` and launches it from the list or the editor. |
 | **Play sessions** | A launch starts a tracked session; it closes automatically when the process exits and the per-game totals update. |
 | **Active sessions** | Running games are listed on the home page with a stop button. |
+| **Mini player** | Always-on-top compact window with running sessions, a random pick and a quick launch. |
+| **Weekly goal** | The home page tracks minutes played this week against your configured target. |
 | **Session history** | Duration per session and total play time appear in the game editor. |
 | **Installed game scan** | Scans a folder for `.exe` files and suggests matches for games without a launch path. It only reads files and never starts them. |
 
@@ -108,6 +111,7 @@
 | **Command palette** | `Ctrl+K` searches commands and games; `Ctrl+1` to `Ctrl+5` switches sections. |
 | **Dark and light theme** | Dark by default, flat surfaces and one lime accent, switchable in Settings. |
 | **Bilingual UI** | Bahasa Indonesia (default) and English, remembered between sessions. |
+| **First-run guide** | A short welcome with the next steps, dismissible and remembered. |
 | **System tray** | Optional minimize to tray, with a tray menu to open the app, back up the database or quit. |
 
 ---
