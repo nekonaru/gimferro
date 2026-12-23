@@ -22,20 +22,25 @@
 
   const statuses: GameStatus[] = ['belum_download', 'sudah_ada', 'dikecualikan', 'dieliminasi'];
 
-  let nama = $state(game?.nama ?? '');
-  let versi = $state(game?.versi ?? '');
-  let ukuran = $state(game?.ukuran_gb ?? 0);
-  let status = $state<GameStatus>(game?.status ?? 'belum_download');
-  let storageId = $state<number | null>(game?.storage_id ?? null);
-  let catatan = $state(game?.catatan ?? '');
-  let alasan = $state(game?.alasan ?? '');
-  let asalStorage = $state(game?.asal_storage ?? '');
-  let rating = $state(game?.rating ?? 0);
-  let prioritas = $state(game?.prioritas ?? 0);
-  let targetMinutes = $state(game?.target_minutes ?? 0);
-  let favorit = $state(game?.favorit ?? false);
-  let selesai = $state(game?.selesai_main ?? false);
-  let pathExe = $state(game?.path_exe ?? '');
+  // Snapshot the prop once: the editor is mounted fresh for every game, and
+  // every field below is user-editable afterwards.
+  // svelte-ignore state_referenced_locally
+  const initial = game;
+
+  let nama = $state(initial?.nama ?? '');
+  let versi = $state(initial?.versi ?? '');
+  let ukuran = $state(initial?.ukuran_gb ?? 0);
+  let status = $state<GameStatus>(initial?.status ?? 'belum_download');
+  let storageId = $state<number | null>(initial?.storage_id ?? null);
+  let catatan = $state(initial?.catatan ?? '');
+  let alasan = $state(initial?.alasan ?? '');
+  let asalStorage = $state(initial?.asal_storage ?? '');
+  let rating = $state(initial?.rating ?? 0);
+  let prioritas = $state(initial?.prioritas ?? 0);
+  let targetMinutes = $state(initial?.target_minutes ?? 0);
+  let favorit = $state(initial?.favorit ?? false);
+  let selesai = $state(initial?.selesai_main ?? false);
+  let pathExe = $state(initial?.path_exe ?? '');
   let tagText = $state('');
   let detail = $state<GameDetail | null>(null);
   let saving = $state(false);

@@ -17,7 +17,9 @@
     dataRoot: string;
   } = $props();
 
-  let local = $state<AppSettings>({ ...settings });
+  // svelte-ignore state_referenced_locally
+  const initial = settings;
+  let local = $state<AppSettings>({ ...initial });
 
   async function update(patch: Partial<AppSettings>) {
     local = { ...local, ...patch };
