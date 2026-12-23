@@ -1,0 +1,21 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/data", "crates/excel", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Nicolas Dwi Dharma"]
+repository = "https://github.com/nekonaru/gimferro"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+regex = "1"
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+gimferro-core = { path = "crates/core" }
+gimferro-data = { path = "crates/data" }
+gimferro-excel = { path = "crates/excel" }
