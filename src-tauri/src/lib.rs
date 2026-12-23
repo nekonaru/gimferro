@@ -1,6 +1,7 @@
 mod commands;
 mod error;
 mod state;
+mod windows;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -95,24 +96,25 @@ pub fn run() {
             system::launch_game,
             system::stop_session,
             system::active_sessions,
+            system::open_mini_player,
+            system::focus_main_window,
+            system::suggest_hdd_distribution,
+            games::merge_games,
         ])
         .run(tauri::generate_context!())
         .expect("error while running GimFerro");
 }
 
 fn show_main(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
+    windows::focus_main(app);
 }
 
 fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let show = MenuItem::with_id(app, "show", "Buka GimFerro", true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", "Mini Player", true, None::<&str>)?;
     let backup = MenuItem::with_id(app, "backup", "Backup Database", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &backup, &quit])?;
+    let menu = Menu::with_items(app, &[&show, &mini, &backup, &quit])?;
 
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/32x32.png"))?;
 
@@ -123,6 +125,9 @@ fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main(app),
+            "mini" => {
+                let _ = windows::open_mini(app);
+            }
             "backup" => {
                 let state = app.state::<AppState>();
                 if let Ok(db) = state.db.lock() {

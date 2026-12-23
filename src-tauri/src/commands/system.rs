@@ -3,8 +3,8 @@ use std::path::Path;
 use std::process::Command;
 
 use chrono::Utc;
-use gimferro_core::rules::normalize_name;
-use gimferro_core::{Game, StorageSummary};
+use gimferro_core::rules::{effective_limit, normalize_name, pack_games};
+use gimferro_core::{Game, GameStatus, StorageSummary, StorageType};
 use gimferro_data::{AppSettings, GameRepository, SessionRepository, StorageRepository};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -464,4 +464,127 @@ pub fn active_sessions(state: State<'_, AppState>) -> AppResult<Vec<SessionInfo>
         .unwrap_or_default();
     list.sort_by_key(|session| session.started_at);
     Ok(list)
+}
+
+#[tauri::command]
+pub fn open_mini_player(app: AppHandle) -> AppResult<()> {
+    crate::windows::open_mini(&app)?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn focus_main_window(app: AppHandle) -> AppResult<()> {
+    crate::windows::focus_main(&app);
+    Ok(())
+}
+
+#[derive(Debug, Serialize)]
+pub struct HddSuggestionGame {
+    pub game_id: i64,
+    pub game_name: String,
+    pub size_gb: f64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct HddSuggestionBin {
+    pub storage_id: i64,
+    pub storage_name: String,
+    pub limit_gb: f64,
+    pub base_gb: f64,
+    pub planned_gb: f64,
+    pub total_gb: f64,
+    pub games: Vec<HddSuggestionGame>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct HddSuggestion {
+    pub bins: Vec<HddSuggestionBin>,
+    pub unplaced: Vec<HddSuggestionGame>,
+}
+
+/// Packs every not-downloaded game into the remaining HDD space.
+///
+/// A drive's fixed load is the games already downloaded on it. Planned games
+/// are then packed biggest first, never above the drive limit.
+#[tauri::command]
+pub fn suggest_hdd_distribution(state: State<'_, AppState>) -> AppResult<HddSuggestion> {
+    let (games, storages) = {
+        let db = lock_db(&state)?;
+        (
+            GameRepository::new(db.conn()).all()?,
+            StorageRepository::new(db.conn()).list()?,
+        )
+    };
+
+    let mut inputs: Vec<(i64, f64, f64)> = Vec::new();
+    let mut names: HashMap<i64, String> = HashMap::new();
+    for storage in &storages {
+        if !matches!(
+            storage.tipe,
+            StorageType::HddEksternal | StorageType::LaptopHdd
+        ) {
+            continue;
+        }
+        let Some(limit) = effective_limit(storage) else {
+            continue;
+        };
+        if limit <= 0.0 {
+            continue;
+        }
+        let base: f64 = games
+            .iter()
+            .filter(|game| {
+                game.storage_id == Some(storage.id) && game.status == GameStatus::SudahAda
+            })
+            .map(|game| game.ukuran_gb)
+            .sum();
+        names.insert(storage.id, storage.nama.clone());
+        inputs.push((storage.id, limit, base));
+    }
+
+    let candidates: Vec<(i64, f64)> = games
+        .iter()
+        .filter(|game| game.status == GameStatus::BelumDownload && game.ukuran_gb > 0.0)
+        .map(|game| (game.id, game.ukuran_gb))
+        .collect();
+    let by_id: HashMap<i64, &Game> = games.iter().map(|game| (game.id, game)).collect();
+    let plan = pack_games(&candidates, &inputs);
+
+    let mut bins = Vec::with_capacity(plan.bins.len());
+    for (bin, (_, limit, base)) in plan.bins.iter().zip(inputs.iter()) {
+        let assigned: Vec<HddSuggestionGame> = bin
+            .game_ids
+            .iter()
+            .filter_map(|id| by_id.get(id))
+            .map(|game| HddSuggestionGame {
+                game_id: game.id,
+                game_name: game.nama.clone(),
+                size_gb: game.ukuran_gb,
+            })
+            .collect();
+        let planned_gb: f64 = assigned.iter().map(|game| game.size_gb).sum();
+        bins.push(HddSuggestionBin {
+            storage_id: bin.storage_id,
+            storage_name: names.get(&bin.storage_id).cloned().unwrap_or_default(),
+            limit_gb: *limit,
+            base_gb: *base,
+            planned_gb,
+            total_gb: bin.used_gb,
+            games: assigned,
+        });
+    }
+    bins.sort_by(|a, b| a.storage_name.cmp(&b.storage_name));
+
+    let unplaced = plan
+        .unplaced
+        .iter()
+        .filter_map(|id| by_id.get(id))
+        .map(|game| HddSuggestionGame {
+            game_id: game.id,
+            game_name: game.nama.clone(),
+            size_gb: game.ukuran_gb,
+        })
+        .collect();
+
+    Ok(HddSuggestion { bins, unplaced })
 }

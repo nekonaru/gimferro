@@ -227,6 +227,24 @@ pub fn duplicate_groups(state: State<'_, AppState>) -> AppResult<Vec<Vec<Game>>>
 }
 
 #[tauri::command]
+pub fn merge_games(
+    state: State<'_, AppState>,
+    keeper_id: i64,
+    other_ids: Vec<i64>,
+) -> AppResult<Game> {
+    let db = lock_db(&state)?;
+    let keeper = GameRepository::new(db.conn()).merge(keeper_id, &other_ids)?;
+    ActivityRepository::new(db.conn()).log(
+        "merge",
+        Some(keeper_id),
+        &format!("{} game(s) merged into {keeper_id}", other_ids.len()),
+        None,
+        None,
+    )?;
+    Ok(keeper)
+}
+
+#[tauri::command]
 pub fn list_activity(
     state: State<'_, AppState>,
     limit: u32,
