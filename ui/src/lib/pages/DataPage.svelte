@@ -211,11 +211,11 @@
   </header>
 
   <div class="tabs">
-    <button class:active={tab === 'import'} onclick={() => (tab = 'import')}>{$t('data.tab_import')}</button>
-    <button class:active={tab === 'export'} onclick={() => (tab = 'export')}>{$t('data.tab_export')}</button>
-    <button class:active={tab === 'backup'} onclick={() => (tab = 'backup')}>{$t('data.tab_backup')}</button>
-    <button class:active={tab === 'activity'} onclick={() => (tab = 'activity')}>{$t('data.tab_activity')}</button>
-    <button class:active={tab === 'health'} onclick={() => (tab = 'health')}>{$t('data.tab_health')}</button>
+    <button class={tab === 'import' ? 'active' : ''} onclick={() => (tab = 'import')}>{$t('data.tab_import')}</button>
+    <button class={tab === 'export' ? 'active' : ''} onclick={() => (tab = 'export')}>{$t('data.tab_export')}</button>
+    <button class={tab === 'backup' ? 'active' : ''} onclick={() => (tab = 'backup')}>{$t('data.tab_backup')}</button>
+    <button class={tab === 'activity' ? 'active' : ''} onclick={() => (tab = 'activity')}>{$t('data.tab_activity')}</button>
+    <button class={tab === 'health' ? 'active' : ''} onclick={() => (tab = 'health')}>{$t('data.tab_health')}</button>
   </div>
 
   {#if tab === 'import'}
@@ -227,14 +227,14 @@
           <button class="btn" onclick={chooseExcel}><Icon name="folder" size={14} />{$t('common.choose_file')}</button>
         </div>
         <div class="modes">
-          <label class="mode" class:active={mode === 'gabung'}>
+          <label class={mode === 'gabung' ? 'mode active' : 'mode'}>
             <input type="radio" bind:group={mode} value="gabung" />
             <div>
               <strong>{$t('import.merge')}</strong>
               <p class="muted small">{$t('import.merge_hint')}</p>
             </div>
           </label>
-          <label class="mode" class:active={mode === 'ganti_semua'}>
+          <label class={mode === 'ganti_semua' ? 'mode active' : 'mode'}>
             <input type="radio" bind:group={mode} value="ganti_semua" />
             <div>
               <strong>{$t('import.replace')}</strong>

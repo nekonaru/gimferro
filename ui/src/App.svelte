@@ -137,7 +137,7 @@
 
       <nav>
         {#each nav as item (item.id)}
-          <button class="nav-item" class:active={page === item.id} onclick={() => navigate(item.id)}>
+          <button class={page === item.id ? 'nav-item active' : 'nav-item'} onclick={() => navigate(item.id)}>
             <Icon name={item.icon} size={17} />
             <span>{$t(item.key)}</span>
             <kbd class="kbd">{nav.indexOf(item) + 1}</kbd>

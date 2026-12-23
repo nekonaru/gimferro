@@ -119,7 +119,7 @@
         {#if filteredCommands.length}
           <div class="group-title">{$t('palette.commands')}</div>
           {#each filteredCommands as command, i (command.id)}
-            <button class="item" class:active={index === i} onclick={() => run({ kind: 'command', command })} onmouseenter={() => (index = i)}>
+            <button class={index === i ? 'item active' : 'item'} onclick={() => run({ kind: 'command', command })} onmouseenter={() => (index = i)}>
               <Icon name={command.icon} size={15} />
               <span>{command.label}</span>
             </button>
@@ -128,7 +128,7 @@
         {#if games.length}
           <div class="group-title">{$t('palette.games')}</div>
           {#each games as game, i (game.id)}
-            <button class="item" class:active={index === filteredCommands.length + i} onclick={() => run({ kind: 'game', game })} onmouseenter={() => (index = filteredCommands.length + i)}>
+            <button class={index === filteredCommands.length + i ? 'item active' : 'item'} onclick={() => run({ kind: 'game', game })} onmouseenter={() => (index = filteredCommands.length + i)}>
               <Icon name="gamepad" size={15} />
               <span class="grow">{game.nama}</span>
               <span class="muted small mono">{game.ukuran_gb.toFixed(1)} GB</span>

@@ -241,12 +241,12 @@
   </header>
 
   <div class="tabs">
-    <button class:active={tab === 'list'} onclick={() => (tab = 'list')}>{$t('collection.tab_list')}</button>
-    <button class:active={tab === 'duplicates'} onclick={() => (tab = 'duplicates')}>
+    <button class={tab === 'list' ? 'active' : ''} onclick={() => (tab = 'list')}>{$t('collection.tab_list')}</button>
+    <button class={tab === 'duplicates' ? 'active' : ''} onclick={() => (tab = 'duplicates')}>
       {$t('collection.tab_duplicates')}
       {#if groups.length}<span class="chip chip-warning">{groups.length}</span>{/if}
     </button>
-    <button class:active={tab === 'tags'} onclick={() => (tab = 'tags')}>{$t('collection.tab_tags')}</button>
+    <button class={tab === 'tags' ? 'active' : ''} onclick={() => (tab = 'tags')}>{$t('collection.tab_tags')}</button>
   </div>
 
   {#if tab === 'list'}
@@ -318,7 +318,7 @@
         </thead>
         <tbody>
           {#each games as game (game.id)}
-            <tr class:selected={selectedIds.includes(game.id)}>
+            <tr class={selectedIds.includes(game.id) ? 'selected' : ''}>
               <td class="check">
                 <input type="checkbox" checked={selectedIds.includes(game.id)} onchange={() => toggleSelection(game.id)} />
               </td>
