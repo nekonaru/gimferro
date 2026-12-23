@@ -1,0 +1,13 @@
+[package]
+name = "gimferro-core"
+description = "Domain models and rules for GimFerro"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+chrono.workspace = true
+regex.workspace = true
