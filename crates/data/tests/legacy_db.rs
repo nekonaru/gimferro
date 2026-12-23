@@ -19,10 +19,11 @@ fn adopts_a_legacy_gimdeks_database() {
     assert!(db.integrity_ok().expect("integrity"));
 
     let games = GameRepository::new(db.conn()).all().expect("games");
-    assert!(!games.is_empty(), "the legacy database should contain games");
-    let storages = StorageRepository::new(db.conn())
-        .list()
-        .expect("storages");
+    assert!(
+        !games.is_empty(),
+        "the legacy database should contain games"
+    );
+    let storages = StorageRepository::new(db.conn()).list().expect("storages");
     assert!(
         !storages.is_empty(),
         "the legacy database should contain storages"

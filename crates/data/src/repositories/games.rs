@@ -394,6 +394,95 @@ impl<'a> GameRepository<'a> {
             })
             .collect())
     }
+
+    /// Combines several games into a keeper and deletes the others.
+    ///
+    /// Tags, sessions, notes and play totals move to the keeper. The keeper
+    /// keeps the largest size, the highest rating and priority, and any
+    /// favorite or completed flag.
+    pub fn merge(&self, keeper_id: i64, other_ids: &[i64]) -> Result<Game> {
+        let tx = self.conn.unchecked_transaction()?;
+        let keeper = {
+            let repo = GameRepository::new(&tx);
+            let mut keeper = repo
+                .get(keeper_id)?
+                .ok_or_else(|| crate::error::DataError::NotFound(format!("game {keeper_id}")))?;
+
+            for id in other_ids {
+                if *id == keeper_id {
+                    continue;
+                }
+                let Some(other) = repo.get(*id)? else {
+                    continue;
+                };
+
+                keeper.ukuran_gb = keeper.ukuran_gb.max(other.ukuran_gb);
+                keeper.rating = keeper.rating.max(other.rating);
+                keeper.prioritas = keeper.prioritas.max(other.prioritas);
+                keeper.target_minutes = keeper.target_minutes.max(other.target_minutes);
+                keeper.total_detik += other.total_detik;
+                keeper.jumlah_main += other.jumlah_main;
+                keeper.favorit |= other.favorit;
+                keeper.selesai_main |= other.selesai_main;
+                keeper.dimainkan_pada = match (keeper.dimainkan_pada, other.dimainkan_pada) {
+                    (Some(a), Some(b)) => Some(if a >= b { a } else { b }),
+                    (a, b) => a.or(b),
+                };
+                if keeper.path_exe.is_none() {
+                    keeper.path_exe = other.path_exe.clone();
+                }
+                if keeper.storage_id.is_none() {
+                    keeper.storage_id = other.storage_id;
+                }
+                keeper.catatan = merge_notes(keeper.catatan.clone(), other.catatan.clone());
+
+                tx.execute(
+                    "INSERT OR IGNORE INTO game_tag (game_id, tag_id)
+                     SELECT ?1, tag_id FROM game_tag WHERE game_id = ?2",
+                    params![keeper_id, id],
+                )?;
+                for table in [
+                    "sesi_main",
+                    "riwayat",
+                    "catatan_game",
+                    "gambar_game",
+                    "save_game",
+                    "mod_game",
+                ] {
+                    tx.execute(
+                        &format!("UPDATE {table} SET game_id = ?1 WHERE game_id = ?2"),
+                        params![keeper_id, id],
+                    )?;
+                }
+                tx.execute(
+                    "UPDATE OR IGNORE profil_luncur SET game_id = ?1 WHERE game_id = ?2",
+                    params![keeper_id, id],
+                )?;
+                tx.execute(
+                    "INSERT OR IGNORE INTO nilai_field (game_id, field_id, nilai)
+                     SELECT ?1, field_id, nilai FROM nilai_field WHERE game_id = ?2",
+                    params![keeper_id, id],
+                )?;
+
+                repo.delete(*id)?;
+            }
+
+            repo.update(&keeper)?;
+            keeper
+        };
+        tx.commit()?;
+        Ok(keeper)
+    }
+}
+
+fn merge_notes(a: Option<String>, b: Option<String>) -> Option<String> {
+    let a = a.filter(|text| !text.trim().is_empty());
+    let b = b.filter(|text| !text.trim().is_empty());
+    match (a, b) {
+        (Some(a), Some(b)) if a != b && !a.contains(&b) => Some(format!("{a}\n{b}")),
+        (Some(a), _) => Some(a),
+        (None, b) => b,
+    }
 }
 
 #[cfg(test)]
@@ -509,5 +598,66 @@ mod tests {
             )
             .expect("exception");
         assert!(repo.duplicate_groups().expect("duplicates").is_empty());
+    }
+
+    #[test]
+    fn merge_combines_tags_sessions_and_totals() {
+        let db = Database::open_in_memory().expect("open");
+        let repo = GameRepository::new(db.conn());
+        let keeper_id = repo
+            .insert(&Game::new("Hades", 15.0, GameStatus::SudahAda))
+            .expect("keeper");
+        let other_id = repo
+            .insert(&Game::new("Hades v1.0", 16.0, GameStatus::SudahAda))
+            .expect("other");
+
+        db.conn()
+            .execute("INSERT INTO tag (nama) VALUES ('RPG'), ('Indie')", [])
+            .expect("tags");
+        db.conn()
+            .execute(
+                "INSERT INTO game_tag (game_id, tag_id) VALUES (?1, 1), (?1, 2), (?2, 1)",
+                params![keeper_id, other_id],
+            )
+            .expect("game tags");
+        db.conn()
+            .execute(
+                "INSERT INTO sesi_main (game_id, mulai, durasi_detik) VALUES (?1, datetime('now'), 120)",
+                params![other_id],
+            )
+            .expect("session");
+
+        let mut other = repo.get(other_id).expect("get").expect("some");
+        other.total_detik = 120;
+        other.jumlah_main = 1;
+        other.catatan = Some("catatan lain".into());
+        other.favorit = true;
+        other.rating = 4;
+        repo.update(&other).expect("update");
+
+        let merged = repo.merge(keeper_id, &[other_id]).expect("merge");
+        assert_eq!(merged.total_detik, 120);
+        assert_eq!(merged.jumlah_main, 1);
+        assert_eq!(merged.ukuran_gb, 16.0);
+        assert_eq!(merged.rating, 4);
+        assert!(merged.favorit);
+        assert_eq!(merged.catatan.as_deref(), Some("catatan lain"));
+        assert!(repo.get(other_id).expect("get").is_none());
+
+        let tag_count: i64 = db
+            .conn()
+            .query_row(
+                "SELECT COUNT(*) FROM game_tag WHERE game_id = ?1",
+                params![keeper_id],
+                |row| row.get(0),
+            )
+            .expect("tag count");
+        assert_eq!(tag_count, 2);
+
+        let session_owner: i64 = db
+            .conn()
+            .query_row("SELECT game_id FROM sesi_main", [], |row| row.get(0))
+            .expect("session owner");
+        assert_eq!(session_owner, keeper_id);
     }
 }
