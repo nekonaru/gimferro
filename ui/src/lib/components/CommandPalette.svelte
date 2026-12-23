@@ -99,7 +99,14 @@
 </script>
 
 <div class="overlay" role="presentation" onclick={onclose}>
-  <div class="palette" role="dialog" aria-modal="true" onclick={(event) => event.stopPropagation()}>
+  <div
+    class="palette"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    onclick={(event) => event.stopPropagation()}
+    onkeydown={(event) => event.stopPropagation()}
+  >
     <div class="search-row">
       <Icon name="search" size={16} />
       <input

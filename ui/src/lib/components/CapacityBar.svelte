@@ -19,7 +19,7 @@
   const limit = $derived(summary.storage.batas_gb ?? summary.storage.kapasitas_gb);
 </script>
 
-<div class="capacity" class:compact class:clickable={Boolean(onopen)}>
+<div class={['capacity', compact && 'compact', onopen && 'clickable']}>
   <div class="head">
     <button class="title" onclick={() => onopen?.()} disabled={!onopen}>
       <Icon name="storage" size={15} />
@@ -35,7 +35,7 @@
     {/if}
   </div>
 
-  <div class="progress" class:over={summary.over_limit}>
+  <div class={summary.over_limit ? 'progress over' : 'progress'}>
     <span style="width:{percent}%"></span>
   </div>
 
@@ -45,7 +45,7 @@
     <span class="spacer"></span>
     <span class="muted">{summary.game_count} game</span>
     {#if summary.remaining_gb !== null}
-      <span class="mono" class:neg={summary.remaining_gb < 0}>
+      <span class={summary.remaining_gb < 0 ? 'mono neg' : 'mono'}>
         sisa {gb(summary.remaining_gb)}
       </span>
     {/if}

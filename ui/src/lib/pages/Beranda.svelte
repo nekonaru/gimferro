@@ -22,6 +22,7 @@
   let stats = $state<CollectionStats | null>(null);
   let sessions = $state<SessionInfo[]>([]);
   let pick = $state<Game | null>(null);
+  let weeklyGoal = $state(0);
   let loading = $state(true);
 
   $effect(() => {
@@ -32,12 +33,14 @@
   async function load() {
     loading = true;
     try {
-      const [nextStats, nextSessions] = await Promise.all([
+      const [nextStats, nextSessions, settings] = await Promise.all([
         api.collectionStats(),
         api.activeSessions(),
+        api.getSettings(),
       ]);
       stats = nextStats;
       sessions = nextSessions;
+      weeklyGoal = settings.weekly_goal_minutes;
     } catch (error) {
       notify('error', $t('toast.error', { message: String(error) }));
     } finally {
@@ -82,6 +85,10 @@
     summaries.reduce((sum, item) => sum + (item.storage.kapasitas_gb ?? 0), 0),
   );
   const totalUsed = $derived(summaries.reduce((sum, item) => sum + item.total_gb, 0));
+  const goalMinutes = $derived(Math.round((stats?.week_play_seconds ?? 0) / 60));
+  const goalPercent = $derived(
+    weeklyGoal > 0 ? Math.min(100, Math.round((goalMinutes / weeklyGoal) * 100)) : 0,
+  );
 </script>
 
 <div class="page">
@@ -155,6 +162,21 @@
           </div>
         {:else}
           <p class="muted small">{$t('home.random_hint')}</p>
+        {/if}
+      </section>
+
+      <section class="card">
+        <div class="spread">
+          <h2>{$t('home.weekly_goal')}</h2>
+          <span class="mono small">{goalMinutes} / {weeklyGoal} {$t('common.minutes')}</span>
+        </div>
+        <div class="progress">
+          <span style="width:{goalPercent}%"></span>
+        </div>
+        {#if weeklyGoal > 0 && goalPercent >= 100}
+          <span class="chip chip-accent">{$t('home.goal_reached')}</span>
+        {:else if weeklyGoal === 0}
+          <p class="muted small">{$t('settings.weekly_goal')}</p>
         {/if}
       </section>
 

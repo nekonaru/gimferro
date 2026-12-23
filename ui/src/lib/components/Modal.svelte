@@ -31,7 +31,9 @@
     role="dialog"
     aria-modal="true"
     aria-label={title}
+    tabindex="-1"
     onclick={(event) => event.stopPropagation()}
+    onkeydown={(event) => event.stopPropagation()}
   >
     <header>
       <h2>{title}</h2>

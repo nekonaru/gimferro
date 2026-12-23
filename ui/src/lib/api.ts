@@ -10,6 +10,7 @@ import type {
   GameDetail,
   GameFilter,
   GameStatus,
+  HddSuggestion,
   HealthFinding,
   ImportMode,
   ImportPreview,
@@ -42,6 +43,8 @@ export const api = {
   splitVersion: (id: number) => invoke<Game>('split_version', { id }),
   setGameTags: (id: number, tags: string[]) => invoke<Tag[]>('set_game_tags', { id, tags }),
   duplicateGroups: () => invoke<Game[][]>('duplicate_groups'),
+  mergeGames: (keeperId: number, otherIds: number[]) =>
+    invoke<Game>('merge_games', { keeperId, otherIds }),
   listActivity: (limit: number) => invoke<ActivityEntry[]>('list_activity', { limit }),
   undoActivity: (id: number) => invoke<Game>('undo_activity', { id }),
 
@@ -77,4 +80,7 @@ export const api = {
   launchGame: (id: number) => invoke<SessionInfo>('launch_game', { id }),
   stopSession: (id: number) => invoke<void>('stop_session', { id }),
   activeSessions: () => invoke<SessionInfo[]>('active_sessions'),
+  openMiniPlayer: () => invoke<void>('open_mini_player'),
+  focusMainWindow: () => invoke<void>('focus_main_window'),
+  suggestHdd: () => invoke<HddSuggestion>('suggest_hdd_distribution'),
 };

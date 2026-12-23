@@ -3,7 +3,7 @@
   import { t } from '../i18n';
   import { gb } from '../format';
   import { notify } from '../stores';
-  import type { Storage, StorageSummary, StorageType } from '../types';
+  import type { HddSuggestion, Storage, StorageSummary, StorageType } from '../types';
   import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
   import CapacityBar from '../components/CapacityBar.svelte';
@@ -15,6 +15,9 @@
   let summaries = $state<StorageSummary[]>([]);
   let formOpen = $state(false);
   let editing = $state<Storage | null>(null);
+  let view = $state<'drives' | 'suggestion'>('drives');
+  let suggestion = $state<HddSuggestion | null>(null);
+  let loadingSuggestion = $state(false);
 
   let nama = $state('');
   let tipe = $state<StorageType>('hdd_eksternal');
@@ -27,6 +30,21 @@
     refreshTick;
     void load();
   });
+
+  $effect(() => {
+    if (view === 'suggestion') void loadSuggestion();
+  });
+
+  async function loadSuggestion() {
+    loadingSuggestion = true;
+    try {
+      suggestion = await api.suggestHdd();
+    } catch (error) {
+      notify('error', String(error));
+    } finally {
+      loadingSuggestion = false;
+    }
+  }
 
   async function load() {
     try {
@@ -100,49 +118,108 @@
     </button>
   </header>
 
-  <div class="totals card">
-    <div>
-      <span class="muted small">{$t('storage.total_capacity')}</span>
-      <strong class="mono">{gb(totalCapacity, 0)}</strong>
-    </div>
-    <div>
-      <span class="muted small">{$t('storage.total_used')}</span>
-      <strong class="mono">{gb(totalUsed)}</strong>
-    </div>
-    <div>
-      <span class="muted small">{$t('home.remaining')}</span>
-      <strong class="mono">{gb(totalCapacity - totalUsed)}</strong>
-    </div>
-    <div>
-      <span class="muted small">{$t('storage.title')}</span>
-      <strong class="mono">{summaries.length}</strong>
-    </div>
+  <div class="tabs">
+    <button class={view === 'drives' ? 'active' : ''} onclick={() => (view = 'drives')}>{$t('storage.tab_drives')}</button>
+    <button class={view === 'suggestion' ? 'active' : ''} onclick={() => (view = 'suggestion')}>{$t('storage.tab_suggestion')}</button>
   </div>
 
-  {#if summaries.length === 0}
-    <p class="empty">{$t('storage.empty')}</p>
-  {:else}
-    <div class="grid">
-      {#each summaries as summary (summary.storage.id)}
-        <div class="card storage-card">
-          <CapacityBar {summary} />
-          <div class="meta">
-            <span class="muted small grow">
-              {$t('storage.games_count', { n: summary.game_count })}
-              {#if summary.storage.folder_path}
-                · <span class="mono">{summary.storage.folder_path}</span>
-              {/if}
-            </span>
-            <button class="btn btn-sm" onclick={() => openForm(summary.storage)}>
-              <Icon name="edit" size={13} />{$t('common.edit')}
-            </button>
-            <button class="btn btn-sm btn-danger" onclick={() => remove(summary.storage)}>
-              <Icon name="trash" size={13} />
-            </button>
-          </div>
-        </div>
-      {/each}
+  {#if view === 'drives'}
+    <div class="totals card">
+      <div>
+        <span class="muted small">{$t('storage.total_capacity')}</span>
+        <strong class="mono">{gb(totalCapacity, 0)}</strong>
+      </div>
+      <div>
+        <span class="muted small">{$t('storage.total_used')}</span>
+        <strong class="mono">{gb(totalUsed)}</strong>
+      </div>
+      <div>
+        <span class="muted small">{$t('home.remaining')}</span>
+        <strong class="mono">{gb(totalCapacity - totalUsed)}</strong>
+      </div>
+      <div>
+        <span class="muted small">{$t('storage.title')}</span>
+        <strong class="mono">{summaries.length}</strong>
+      </div>
     </div>
+
+    {#if summaries.length === 0}
+      <p class="empty">{$t('storage.empty')}</p>
+    {:else}
+      <div class="grid">
+        {#each summaries as summary (summary.storage.id)}
+          <div class="card storage-card">
+            <CapacityBar {summary} />
+            <div class="meta">
+              <span class="muted small grow">
+                {$t('storage.games_count', { n: summary.game_count })}
+                {#if summary.storage.folder_path}
+                  · <span class="mono">{summary.storage.folder_path}</span>
+                {/if}
+              </span>
+              <button class="btn btn-sm" onclick={() => openForm(summary.storage)}>
+                <Icon name="edit" size={13} />{$t('common.edit')}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick={() => remove(summary.storage)}>
+                <Icon name="trash" size={13} />
+              </button>
+            </div>
+          </div>
+        {/each}
+      </div>
+    {/if}
+  {:else}
+    <section class="card stack">
+      <div class="spread">
+        <div>
+          <h2>{$t('storage.tab_suggestion')}</h2>
+          <p class="muted small">{$t('storage.suggestion_hint')}</p>
+        </div>
+        <button class="btn btn-sm" onclick={loadSuggestion} disabled={loadingSuggestion}>
+          <Icon name="refresh" size={13} />{$t('storage.recalculate')}
+        </button>
+      </div>
+
+      {#if !suggestion || suggestion.bins.length === 0}
+        <p class="empty">{$t('storage.suggestion_empty')}</p>
+      {:else}
+        {#each suggestion.bins as bin (bin.storage_id)}
+          <div class="bin">
+            <div class="spread">
+              <strong>{bin.storage_name}</strong>
+              <span class="mono small">{gb(bin.total_gb)} / {gb(bin.limit_gb, 0)}</span>
+            </div>
+            <div class="progress">
+              <span style="width:{Math.min(100, bin.limit_gb > 0 ? (bin.total_gb / bin.limit_gb) * 100 : 0)}%"></span>
+            </div>
+            <div class="row wrap">
+              <span class="chip">{$t('storage.suggestion_base')}: {gb(bin.base_gb)}</span>
+              <span class="chip chip-accent">{$t('storage.suggestion_planned')}: {gb(bin.planned_gb)}</span>
+            </div>
+            {#if bin.games.length}
+              <ul class="plan-list">
+                {#each bin.games as game (game.game_id)}
+                  <li><span class="grow">{game.game_name}</span><span class="mono muted">{gb(game.size_gb)}</span></li>
+                {/each}
+              </ul>
+            {:else}
+              <p class="muted small">{$t('storage.suggestion_empty')}</p>
+            {/if}
+          </div>
+        {/each}
+
+        {#if suggestion.unplaced.length}
+          <div class="unplaced">
+            <strong class="small">{$t('storage.suggestion_unplaced')} ({suggestion.unplaced.length})</strong>
+            <ul class="plan-list">
+              {#each suggestion.unplaced as game (game.game_id)}
+                <li><span class="grow">{game.game_name}</span><span class="mono muted">{gb(game.size_gb)}</span></li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
+      {/if}
+    </section>
   {/if}
 </div>
 
@@ -236,6 +313,41 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .bin {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .plan-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 220px;
+    overflow: auto;
+  }
+  .plan-list li {
+    display: flex;
+    gap: 10px;
+    padding: 4px 2px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 13px;
+  }
+  .plan-list li:last-child {
+    border-bottom: none;
+  }
+  .unplaced {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+    background: var(--warning-soft);
+    border-radius: var(--radius-sm);
   }
   .cols {
     display: grid;

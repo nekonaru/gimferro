@@ -246,3 +246,24 @@ export interface Bootstrap {
   version: string;
   data_root: string;
 }
+
+export interface HddSuggestionGame {
+  game_id: number;
+  game_name: string;
+  size_gb: number;
+}
+
+export interface HddSuggestionBin {
+  storage_id: number;
+  storage_name: string;
+  limit_gb: number;
+  base_gb: number;
+  planned_gb: number;
+  total_gb: number;
+  games: HddSuggestionGame[];
+}
+
+export interface HddSuggestion {
+  bins: HddSuggestionBin[];
+  unplaced: HddSuggestionGame[];
+}

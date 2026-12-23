@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { listen } from '@tauri-apps/api/event';
+  import { getCurrentWindow } from '@tauri-apps/api/window';
   import { api } from './lib/api';
   import { language, setLanguage, t } from './lib/i18n';
   import { dismissToast, notify, toasts } from './lib/stores';
@@ -9,6 +10,8 @@
   import Logo from './lib/components/Logo.svelte';
   import CommandPalette from './lib/components/CommandPalette.svelte';
   import GameEditor from './lib/components/GameEditor.svelte';
+  import MiniPlayer from './lib/components/MiniPlayer.svelte';
+  import Onboarding from './lib/components/Onboarding.svelte';
   import Beranda from './lib/pages/Beranda.svelte';
   import Koleksi from './lib/pages/Koleksi.svelte';
   import StoragePage from './lib/pages/StoragePage.svelte';
@@ -22,6 +25,15 @@
   let editorOpen = $state(false);
   let editing = $state<Game | null>(null);
   let ready = $state(false);
+
+  // The mini player is the same frontend in a second window (label "mini").
+  const isMini = (() => {
+    try {
+      return getCurrentWindow().label === 'mini';
+    } catch {
+      return new URLSearchParams(window.location.search).has('mini');
+    }
+  })();
 
   const nav = [
     { id: 'beranda', icon: 'home', key: 'nav.home' },
@@ -122,9 +134,21 @@
       notify('error', String(error));
     }
   }
+
+  async function dismissOnboarding() {
+    if (!boot) return;
+    try {
+      const saved = await api.saveSettings({ ...boot.settings, show_onboarding: false });
+      updateSettings(saved);
+    } catch (error) {
+      notify('error', String(error));
+    }
+  }
 </script>
 
-{#if ready && boot}
+{#if isMini}
+  <MiniPlayer />
+{:else if ready && boot}
   <div class="shell">
     <aside class="sidebar">
       <div class="brand">
@@ -184,7 +208,7 @@
   </div>
 {/if}
 
-{#if paletteOpen}
+{#if !isMini && paletteOpen}
   <CommandPalette
     onclose={() => (paletteOpen = false)}
     onNavigate={navigate}
@@ -196,8 +220,18 @@
   />
 {/if}
 
-{#if editorOpen}
+{#if !isMini && editorOpen}
   <GameEditor game={editing} storages={boot?.storages ?? []} onclose={() => (editorOpen = false)} onsaved={bump} />
+{/if}
+
+{#if !isMini && ready && boot && boot.settings.show_onboarding}
+  <Onboarding
+    onclose={dismissOnboarding}
+    onimport={() => {
+      void dismissOnboarding();
+      navigate('data');
+    }}
+  />
 {/if}
 
 <div class="toasts" aria-live="polite">

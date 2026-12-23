@@ -270,6 +270,34 @@ const id: Record<string, string> = {
   'toast.undo': 'Perubahan dibatalkan.',
   'toast.launched': 'Game dijalankan.',
   'toast.stopped': 'Sesi dihentikan.',
+  'home.weekly_goal': 'Target mingguan',
+  'home.goal_reached': 'Target tercapai',
+
+  'mini.no_session': 'Tidak ada game berjalan.',
+  'mini.random': 'Pilih acak',
+  'mini.open_main': 'Buka jendela utama',
+
+  'storage.tab_drives': 'Drive',
+  'storage.tab_suggestion': 'Saran HDD',
+  'storage.suggestion_hint': 'Mengisi sisa ruang HDD dengan game Belum Download, ukuran terbesar dulu.',
+  'storage.suggestion_empty': 'Tidak ada game untuk ditempatkan.',
+  'storage.suggestion_unplaced': 'Tidak muat',
+  'storage.suggestion_base': 'Terpakai',
+  'storage.suggestion_planned': 'Rencana',
+  'storage.recalculate': 'Hitung ulang',
+
+  'onboarding.title': 'Selamat datang di GimFerro',
+  'onboarding.body': 'Kelola koleksi game di semua drive dengan kapasitas otomatis dan import Excel.',
+  'onboarding.step1': 'Import Koleksi_Game.xlsx dari halaman Data.',
+  'onboarding.step2': 'Atur kapasitas dan batas tiap drive di Storage.',
+  'onboarding.step3': 'Tekan Ctrl+K untuk mencari game atau perintah.',
+  'onboarding.import': 'Import sekarang',
+  'onboarding.start': 'Mulai kosong',
+
+  'duplicates.merge': 'Gabung',
+  'duplicates.keeper': 'Simpan yang ini',
+
+  'toast.merged': '{n} game digabung.',
   'toast.error': 'Gagal: {message}',
 };
 
@@ -542,6 +570,34 @@ const en: Record<string, string> = {
   'toast.undo': 'Change reverted.',
   'toast.launched': 'Game launched.',
   'toast.stopped': 'Session stopped.',
+  'home.weekly_goal': 'Weekly goal',
+  'home.goal_reached': 'Goal reached',
+
+  'mini.no_session': 'No game running.',
+  'mini.random': 'Pick random',
+  'mini.open_main': 'Open main window',
+
+  'storage.tab_drives': 'Drives',
+  'storage.tab_suggestion': 'HDD suggestion',
+  'storage.suggestion_hint': 'Fills free HDD space with not-downloaded games, biggest first.',
+  'storage.suggestion_empty': 'No games to place.',
+  'storage.suggestion_unplaced': 'Does not fit',
+  'storage.suggestion_base': 'Used',
+  'storage.suggestion_planned': 'Planned',
+  'storage.recalculate': 'Recalculate',
+
+  'onboarding.title': 'Welcome to GimFerro',
+  'onboarding.body': 'Manage your game collection across drives with automatic capacity and Excel import.',
+  'onboarding.step1': 'Import Koleksi_Game.xlsx from the Data page.',
+  'onboarding.step2': 'Set each drive capacity and limit in Storage.',
+  'onboarding.step3': 'Press Ctrl+K to find a game or command.',
+  'onboarding.import': 'Import now',
+  'onboarding.start': 'Start empty',
+
+  'duplicates.merge': 'Merge',
+  'duplicates.keeper': 'Keep this one',
+
+  'toast.merged': '{n} games merged.',
   'toast.error': 'Failed: {message}',
 };
 

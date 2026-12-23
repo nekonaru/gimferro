@@ -37,6 +37,7 @@
   let direction = $state<'asc' | 'desc'>('asc');
   let games = $state<Game[]>([]);
   let groups = $state<Game[][]>([]);
+  let keepers = $state<Record<number, number>>({});
   let tags = $state<Tag[]>([]);
   let selectedIds = $state<number[]>([]);
   let editorOpen = $state(false);
@@ -73,6 +74,34 @@
   async function loadDuplicates() {
     try {
       groups = await api.duplicateGroups();
+      const next: Record<number, number> = {};
+      for (const group of groups) {
+        const key = group[0]?.id ?? 0;
+        const previous = keepers[key];
+        next[key] = group.some((game) => game.id === previous)
+          ? previous
+          : (group[0]?.id ?? 0);
+      }
+      keepers = next;
+    } catch (error) {
+      notify('error', String(error));
+    }
+  }
+
+  function groupKey(group: Game[]): number {
+    return group[0]?.id ?? 0;
+  }
+
+  async function mergeGroup(group: Game[]) {
+    const keeper = keepers[groupKey(group)] ?? group[0]?.id;
+    if (!keeper) return;
+    const others = group.filter((game) => game.id !== keeper).map((game) => game.id);
+    if (others.length === 0) return;
+    try {
+      await api.mergeGames(keeper, others);
+      notify('ok', $t('toast.merged', { n: others.length }));
+      await loadDuplicates();
+      refresh();
     } catch (error) {
       notify('error', String(error));
     }
@@ -364,12 +393,25 @@
           <section class="card dup-group">
             <div class="spread">
               <h3>{$t('duplicates.group')} {index + 1} <span class="muted small">{$t('duplicates.count', { n: group.length })}</span></h3>
-              <button class="btn btn-sm btn-danger" onclick={() => deleteGroup(group)}>
-                <Icon name="trash" size={13} />{$t('duplicates.delete_group')}
-              </button>
+              <div class="row">
+                <button class="btn btn-sm btn-primary" onclick={() => mergeGroup(group)}>
+                  <Icon name="import" size={13} />{$t('duplicates.merge')}
+                </button>
+                <button class="btn btn-sm btn-danger" onclick={() => deleteGroup(group)}>
+                  <Icon name="trash" size={13} />{$t('duplicates.delete_group')}
+                </button>
+              </div>
             </div>
             {#each group as game (game.id)}
               <div class="dup-row">
+                <label class="keeper" title={$t('duplicates.keeper')}>
+                  <input
+                    type="radio"
+                    name="keeper-{groupKey(group)}"
+                    checked={(keepers[groupKey(group)] ?? group[0]?.id) === game.id}
+                    onchange={() => (keepers[groupKey(group)] = game.id)}
+                  />
+                </label>
                 <span class="grow">
                   <strong>{game.nama}</strong>
                   {#if game.versi}<span class="chip">v{game.versi}</span>{/if}
@@ -538,6 +580,11 @@
     border: 1px solid var(--line-soft);
     border-radius: var(--radius-sm);
     background: var(--surface-2);
+  }
+  .keeper {
+    display: flex;
+    align-items: center;
+    padding: 0 3px;
   }
   .tag-list {
     display: flex;
