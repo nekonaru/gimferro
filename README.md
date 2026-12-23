@@ -203,14 +203,19 @@ npm --prefix ui run build
 cargo run -p gimferro
 ```
 
-For live-reload development, install the Tauri CLI and run `cargo tauri dev`:
+For live-reload development, run the Tauri CLI from the UI package:
 
 ```bash
-cargo install tauri-cli --version "^2"
-cargo tauri dev
+npm --prefix ui exec tauri -- dev
 ```
 
-The optimized build ends up at `target/release/gimferro.exe`.
+To build the Windows installer:
+
+```bash
+npm --prefix ui exec tauri -- build
+```
+
+The optimized build ends up at `target/release/gimferro.exe`, and the installer at `target/release/bundle/nsis/`.
 
 ---
 
