@@ -1,0 +1,33 @@
+[package]
+name = "gimferro"
+description = "GimFerro desktop application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+default-run = "gimferro"
+
+[lib]
+name = "gimferro_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+gimferro-core.workspace = true
+gimferro-data.workspace = true
+gimferro-excel.workspace = true
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rusqlite.workspace = true
+walkdir = "3"
+
+[[bin]]
+name = "gimferro"
+path = "src/main.rs"
